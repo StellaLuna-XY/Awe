@@ -9,13 +9,13 @@ permissions:
   contents: write
 
 env:
-  XCODE: "27.2"
+  XCODE: "26.6"
   XCODEGEN: "2.49.1"
-  PATCH_URL: "https://dpaste.com/D96Y8TZJX.txt"
+  PATCH_URL: "https://dpaste.com/2QRLPBUGL.txt"
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
