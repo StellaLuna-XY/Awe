@@ -6,15 +6,15 @@ on:
   workflow_dispatch:
 
 env:
-  XCODE: "26.3"
+  XCODE: "26.6"
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://filebin.net/awe16ios16/p12.b64"
   BIN_URL: "https://filebin.net/awe16ios16"
-  ATTEMPT: "20"
+  ATTEMPT: "21"
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-26-large
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
