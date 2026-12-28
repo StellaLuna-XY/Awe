@@ -1,0 +1,45 @@
+name: ios16-build
+
+on:
+  push:
+    branches: [ios16]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  XCODE: "27.2"
+  XCODEGEN: "2.49.1"
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+
+      - name: xcodegen
+        run: |
+          curl -fsSLo /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
+          unzip -q /tmp/xcodegen.zip -d "$HOME"
+          echo "$HOME/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          PATH="$HOME/xcodegen/bin:$PATH" scripts/build-ipa.sh 2>&1 | tee build.log
+
+      - name: Publish build output
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ios16-build-${{ github.run_number }}"
+          files=()
+          [ -f build/Awe.ipa ] && files+=(build/Awe.ipa)
+          [ -f build.log ] && files+=(build.log)
+          if [ ${#files[@]} -eq 0 ]; then echo "no files"; exit 0; fi
+          gh release create "$tag" "${files[@]}" --title "iOS 16 build ${{ github.run_number }}" --notes "run ${{ github.run_number }}" || true
