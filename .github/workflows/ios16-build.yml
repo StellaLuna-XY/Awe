@@ -6,14 +6,14 @@ on:
   workflow_dispatch:
 
 env:
-  XCODE: "26.6"
+  XCODE: "26.3"
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://dpaste.com/4XBVBQSCE.txt"
   BIN_URL: "https://filebin.net/awe16ios16"
 
 jobs:
   build:
-    runs-on: macos-26-intel
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -48,8 +48,8 @@ jobs:
         if: always()
         run: |
           [ -f build.log ] || echo "build.log missing" > build.log
-          n="${{ github.run_number }}"
-          curl -sS -m 60 -X PUT -H 'Content-Type: text/plain' --data-binary @build.log "$BIN_URL/build-$n.log" || true
+          n=$(date +%s)
+          curl -sS -m 60 -X PUT -H 'Content-Type: text/plain' --data-binary @build.log "$BIN_URL/build-11.log" || true
           if [ -f build/Awe.ipa ]; then
-            curl -sS -m 180 -X PUT -H 'Content-Type: application/octet-stream' --data-binary @build/Awe.ipa "$BIN_URL/Awe-$n.ipa" || true
+            curl -sS -m 180 -X PUT -H 'Content-Type: application/octet-stream' --data-binary @build/Awe.ipa "$BIN_URL/Awe-11.ipa" || true
           fi
