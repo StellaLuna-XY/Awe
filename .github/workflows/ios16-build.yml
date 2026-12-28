@@ -9,13 +9,13 @@ permissions:
   contents: write
 
 env:
-  XCODE: "26.6"
+  XCODE: "26.3"
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://dpaste.com/FY6T7HPAV.txt"
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
