@@ -10,7 +10,7 @@ env:
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://filebin.net/awe16ios16/p12.b64"
   BIN_URL: "https://filebin.net/awe16ios16"
-  ATTEMPT: "25-release-fast"
+  ATTEMPT: "26-release-signed"
 
 jobs:
   build:
@@ -46,6 +46,16 @@ jobs:
             echo "== build config =="
             grep -n 'xcodebuild' scripts/build-ipa.sh | head
             PATH="$HOME/xcodegen/bin:$PATH" scripts/build-ipa.sh
+
+            echo "== ad-hoc codesign =="
+            rm -rf build/signed
+            mkdir -p build/signed
+            unzip -q build/Awe.ipa -d build/signed
+            codesign --force --deep --sign - build/signed/Payload/Awe.app
+            codesign --verify --deep --strict --verbose=2 build/signed/Payload/Awe.app
+            (cd build/signed && zip -qry ../Awe-signed.ipa Payload)
+            mv build/Awe-signed.ipa build/Awe.ipa
+            unzip -l build/Awe.ipa | head -20
           ) > build.log 2>&1 &
           pid=$!
           while kill -0 "$pid" 2>/dev/null; do
