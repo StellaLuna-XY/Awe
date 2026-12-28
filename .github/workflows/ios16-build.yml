@@ -8,7 +8,7 @@ on:
 env:
   XCODE: "26.6"
   XCODEGEN: "2.49.1"
-  PATCH_URL: "https://filebin.net/awe16ios16/p11.b64"
+  PATCH_URL: "https://filebin.net/awe16ios16/p12.b64"
   BIN_URL: "https://filebin.net/awe16ios16"
 
 jobs:
