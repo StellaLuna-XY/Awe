@@ -5,17 +5,15 @@ on:
     branches: [ios16]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 env:
-  XCODE: "26.3"
+  XCODE: "26.6"
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://dpaste.com/FY6T7HPAV.txt"
+  BIN_URL: "https://filebin.net/awe16ios16"
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -46,14 +44,12 @@ jobs:
             PATH="$HOME/xcodegen/bin:$PATH" scripts/build-ipa.sh
           } 2>&1 | tee build.log
 
-      - name: Publish build output
+      - name: Upload build outputs
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          tag="ios16-build-${{ github.run_number }}"
-          files=()
-          [ -f build/Awe.ipa ] && files+=(build/Awe.ipa)
-          [ -f build.log ] && files+=(build.log)
-          if [ ${#files[@]} -eq 0 ]; then echo "no files"; exit 0; fi
-          gh release create "$tag" "${files[@]}" --title "iOS 16 build ${{ github.run_number }}" --notes "run ${{ github.run_number }}" || true
+          [ -f build.log ] || echo "build.log missing" > build.log
+          n="${{ github.run_number }}"
+          curl -sS -m 60 -X PUT -H 'Content-Type: text/plain' --data-binary @build.log "$BIN_URL/build-$n.log" || true
+          if [ -f build/Awe.ipa ]; then
+            curl -sS -m 180 -X PUT -H 'Content-Type: application/octet-stream' --data-binary @build/Awe.ipa "$BIN_URL/Awe-$n.ipa" || true
+          fi
