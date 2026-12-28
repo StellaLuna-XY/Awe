@@ -20,30 +20,31 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Apply iOS 16 compatibility patch
+      - name: Build
         run: |
-          set -e
-          curl -fsSL "$PATCH_URL" -o /tmp/ios16.b64
-          python3 - <<'PY'
+          set -o pipefail
+          {
+            set -e
+            echo "== Xcode versions =="
+            ls -d /Applications/Xcode* || true
+
+            curl -fsSL "$PATCH_URL" -o /tmp/ios16.b64
+            python3 - <<'PY'
           import base64, gzip
           raw = open('/tmp/ios16.b64', 'rb').read()
           open('/tmp/ios16.patch', 'wb').write(gzip.decompress(base64.b64decode(raw)))
           PY
-          git apply --whitespace=nowarn /tmp/ios16.patch
-          echo "patch applied"
+            git apply --unidiff-zero --whitespace=nowarn /tmp/ios16.patch
+            echo "== patch applied =="
 
-      - run: sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+            sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+            xcode-select -p
 
-      - name: xcodegen
-        run: |
-          curl -fsSLo /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
-          unzip -q /tmp/xcodegen.zip -d "$HOME"
-          echo "$HOME/xcodegen/bin" >> "$GITHUB_PATH"
-
-      - name: Build
-        run: |
-          set -o pipefail
-          PATH="$HOME/xcodegen/bin:$PATH" scripts/build-ipa.sh 2>&1 | tee build.log
+            curl -fsSLo /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
+            rm -rf "$HOME/xcodegen"
+            unzip -q /tmp/xcodegen.zip -d "$HOME"
+            PATH="$HOME/xcodegen/bin:$PATH" scripts/build-ipa.sh
+          } 2>&1 | tee build.log
 
       - name: Publish build output
         if: always()
