@@ -10,11 +10,11 @@ env:
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://filebin.net/awe16ios16/p12.b64"
   BIN_URL: "https://filebin.net/awe16ios16"
-  ATTEMPT: "21"
+  ATTEMPT: "22"
 
 jobs:
   build:
-    runs-on: macos-26-large
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
