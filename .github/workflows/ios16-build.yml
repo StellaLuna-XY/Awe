@@ -11,7 +11,7 @@ permissions:
 env:
   XCODE: "26.6"
   XCODEGEN: "2.49.1"
-  PATCH_URL: "https://dpaste.com/4KUXH5796.txt"
+  PATCH_URL: "https://dpaste.com/FY6T7HPAV.txt"
 
 jobs:
   build:
