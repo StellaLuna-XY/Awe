@@ -10,12 +10,12 @@ env:
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://filebin.net/awe16ios16/p12.b64"
   BIN_URL: "https://filebin.net/awe16ios16"
-  ATTEMPT: "22"
+  ATTEMPT: "23-debug"
 
 jobs:
   build:
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -42,6 +42,9 @@ jobs:
             curl -fsSLo /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
             rm -rf "$HOME/xcodegen"
             unzip -q /tmp/xcodegen.zip -d "$HOME"
+            perl -pi -e 's/-configuration Release/-configuration Debug/; s/Products\/Release-iphoneos/Products\/Debug-iphoneos/' scripts/build-ipa.sh
+            echo "== build config =="
+            grep -n 'xcodebuild\|Debug' scripts/build-ipa.sh | head
             PATH="$HOME/xcodegen/bin:$PATH" scripts/build-ipa.sh
           } 2>&1 | tee build.log
 
