@@ -10,12 +10,12 @@ env:
   XCODEGEN: "2.49.1"
   PATCH_URL: "https://filebin.net/awe16ios16/p12.b64"
   BIN_URL: "https://filebin.net/awe16ios16"
-  ATTEMPT: "24-debug-live"
+  ATTEMPT: "25-release-fast"
 
 jobs:
   build:
     runs-on: macos-26-intel
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -42,9 +42,9 @@ jobs:
             curl -fsSLo /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
             rm -rf "$HOME/xcodegen"
             unzip -q /tmp/xcodegen.zip -d "$HOME"
-            perl -pi -e 's/-configuration Release/-configuration Debug/; s/Products\/Release-iphoneos/Products\/Debug-iphoneos/' scripts/build-ipa.sh
+            perl -pi -e 's/-configuration Release/-configuration Release SWIFT_COMPILATION_MODE=singlefile SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO DEBUG_INFORMATION_FORMAT=dwarf/' scripts/build-ipa.sh
             echo "== build config =="
-            grep -n 'xcodebuild\|Debug' scripts/build-ipa.sh | head
+            grep -n 'xcodebuild' scripts/build-ipa.sh | head
             PATH="$HOME/xcodegen/bin:$PATH" scripts/build-ipa.sh
           ) > build.log 2>&1 &
           pid=$!
